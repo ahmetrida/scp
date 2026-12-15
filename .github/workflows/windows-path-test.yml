@@ -1,4 +1,4 @@
-name: Windows PATH Regression Test
+name: Cross-platform PATH Regression Test
 
 on:
   push:
@@ -9,10 +9,15 @@ permissions:
   contents: read
 
 jobs:
-  windows-path:
+  path-regression:
     if: github.repository == 'ahmetrida/scp'
-    runs-on: windows-2025
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-2025, macos-15]
 
     steps:
       - name: Checkout repository
@@ -33,3 +38,7 @@ jobs:
 
       - name: Run PATH regression tests
         run: bun test packages/cli/src/setup-path.test.ts
+
+      - name: Run existing setup tests
+        if: runner.os != 'Windows'
+        run: bun test packages/cli/src/setup.test.ts
